@@ -27,16 +27,12 @@ if (total) {
 }
 
 const demo = document.getElementById('openDemo');
-if (window.demoAvailable) {
+if (demo && window.demoAvailable) {
   demo.hidden = false;
   demo.addEventListener('click', () => {
-    if (document.getElementById('adminDashboard')) {
-      localStorage.setItem('spicyhub_saas_token', 'spicyhub_admin_local_token');
-    } else {
-      localStorage.removeItem('spicyhub_staff_session');
-      localStorage.removeItem('spicyhub_tenant');
-      localStorage.setItem('spicyhub_tenant_token', 'spicyhub_master_local_token');
-    }
+    localStorage.removeItem('spicyhub_staff_session');
+    localStorage.removeItem('spicyhub_tenant');
+    localStorage.setItem('spicyhub_tenant_token', 'spicyhub_master_local_token');
     location.reload();
   });
 }

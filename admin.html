@@ -583,8 +583,7 @@
     }
   </style>
   <link rel="stylesheet" href="/assets/responsive.css">
-  <script defer src="/workspace-mode.js"></script>
-  <script defer src="/assets/navigation.js"></script>
+  <script defer src="/assets/navigation.js?v=2"></script>
 </head>
 <body>
 
@@ -605,15 +604,14 @@
       <form class="login-form" onsubmit="handleAdminLogin(event)">
         <div class="saas-field">
           <label>Platform Superadmin Email</label>
-          <input type="email" id="loginEmail" required placeholder="work.ishann@gmail.com">
+          <input type="email" id="loginEmail" required autocomplete="username" placeholder="Admin email">
         </div>
         <div class="saas-field">
           <label>Access Password</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••">
+          <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••">
         </div>
         <div id="adminLoginAlert" style="display:none; padding:10px 14px; border-radius:8px; background:#450a0a; color:#fca5a5; font-size:13px; font-weight:700; margin-bottom:12px; border:1px solid #7f1d1d;"></div>
         <button type="submit" class="btn-login">Unlock SaaS Admin Console ↗</button>
-        <button type="button" hidden id="openDemo" class="btn-login" style="margin-top:12px; background:#374151">Open demo · Changes are saved</button>
       </form>
 
     </div>
@@ -635,7 +633,6 @@
         </div>
       </div>
 
-      <div class="demo-label" hidden>Demo account · Changes are saved</div>
       <ul id="workspace-nav" class="saas-menu">
         <li class="saas-item">
           <button class="active" onclick="switchSaaSTab('leads')">
@@ -1202,14 +1199,14 @@
 
     // 1. AUTHENTICATION & SECURE API CLIENT
     async function authFetch(url, options = {}) {
-      const token = localStorage.getItem('spicyhub_saas_token');
+      const token = sessionStorage.getItem('spicyhub_saas_token');
       const headers = {
         ...(options.headers || {}),
         'Authorization': 'Bearer ' + (token || '')
       };
       const res = await fetch(url, { ...options, headers });
       if (res.status === 401) {
-        localStorage.removeItem('spicyhub_saas_token');
+        sessionStorage.removeItem('spicyhub_saas_token');
         checkAuth();
         throw new Error('Unauthorized');
       }
@@ -1217,7 +1214,7 @@
     }
 
     function checkAuth() {
-      const token = localStorage.getItem('spicyhub_saas_token');
+      const token = sessionStorage.getItem('spicyhub_saas_token');
       if (token) {
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'flex';
@@ -1242,7 +1239,7 @@
         });
         const data = await res.json();
         if (data && data.success && data.token) {
-          localStorage.setItem('spicyhub_saas_token', data.token);
+          sessionStorage.setItem('spicyhub_saas_token', data.token);
           location.reload();
           return;
         }
@@ -1254,7 +1251,7 @@
     }
 
     function adminLogout() {
-      localStorage.removeItem('spicyhub_saas_token');
+      sessionStorage.removeItem('spicyhub_saas_token');
       location.reload();
     }
 
@@ -1811,12 +1808,8 @@
       loadSaaSPlans();
     }
 
+    localStorage.removeItem('spicyhub_saas_token');
     checkAuth();
-
-    function updateDemoLabel() {
-      document.querySelector('.demo-label').hidden = !localStorage.getItem('spicyhub_saas_token')?.endsWith('_local_token');
-    }
-    updateDemoLabel();
   </script>
 </body>
 </html>

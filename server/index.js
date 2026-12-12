@@ -187,7 +187,7 @@ export function requireTenant(req, res, next) {
   const token = authHeader.replace(/^Bearer\s+/i, '');
   const payload = verifyToken(token);
 
-  if (!payload || !payload.sub) {
+  if (!payload || !payload.sub || payload.role === 'superadmin') {
     return res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
   }
 

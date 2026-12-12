@@ -17,7 +17,7 @@
     <meta name="twitter:title" content="Spicyhub — Restaurant OS" />
     <meta name="twitter:description" content="Less chaos. More hospitality. Connect restaurant billing, kitchen orders, tables and operations." />
     <title>Spicyhub — Restaurant OS</title>
-    <script type="module" src="/assets/index-BuT3_RdM.js"></script>
+    <script type="module" src="/assets/index-BuT3_RdM.js?v=2"></script>
     <link rel="stylesheet" href="/assets/index-ChC44jz0.css">
     <style>
       .visual-glow {
@@ -37,8 +37,8 @@
       <button onclick="document.getElementById('directSignupModal').style.display='flex'" style="background:#16a34a; color:#fff; border:none; padding:8px 16px; border-radius:24px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:transform 0.15s ease;">
         <span>Sign up</span>
       </button>
-      <a href="/dashboard" style="color:#fff; background:rgba(255,255,255,0.12); text-decoration:none; font-size:12px; font-weight:800; padding:8px 14px; border-radius:24px; display:flex; align-items:center; gap:6px;">
-        <span>Open POS</span>
+      <a href="/os" style="color:#fff; background:rgba(255,255,255,0.12); text-decoration:none; font-size:12px; font-weight:800; padding:8px 14px; border-radius:24px; display:flex; align-items:center; gap:6px;">
+        <span>Dashboard</span>
       </a>
     </div>
 
@@ -107,16 +107,27 @@
     </div>
 
     <script>
-      window.triggerTrialModal = function() {
-        const btns = Array.from(document.querySelectorAll('button'));
-        const trialBtn = btns.find(b => (b.textContent && (b.textContent.includes('Try Spicyhub free for 7 days') || b.textContent.includes('Get started'))) && !b.closest('.homepage-access-bar'));
-        if (trialBtn) {
-          trialBtn.click();
-        } else {
-          // If modal trigger not found in DOM yet, scroll to top
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      // React mounts the homepage asynchronously, including the trial button.
+      const root = document.getElementById('root');
+      const trialObserver = new MutationObserver(openTrialWhenReady);
+      function openTrialWhenReady() {
+        const button = root.querySelector('.nav-actions button');
+        if (!button) {
+          trialObserver.observe(root, { childList: true, subtree: true });
+          return;
         }
-      };
+        trialObserver.disconnect();
+        if (location.hash === '#trial') {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        button.click();
+      }
+      window.triggerTrialModal = openTrialWhenReady;
+      function openTrialFromLink() {
+        if (location.hash === '#trial') openTrialWhenReady();
+      }
+      window.addEventListener('hashchange', openTrialFromLink);
+      openTrialFromLink();
 
       async function handleHomeDirectSignup(e) {
         e.preventDefault();
@@ -158,7 +169,7 @@
 
           btn.textContent = 'Account Created! Redirecting…';
           setTimeout(() => {
-            window.location.href = '/dashboard';
+            window.location.href = '/os';
           }, 300);
 
         } catch (err) {

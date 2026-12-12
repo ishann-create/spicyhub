@@ -86,10 +86,6 @@ export function verifyToken(token) {
   if (process.env.NODE_ENV !== 'production' && token === 'spicyhub_master_local_token') {
     return { sub: 1, email: 'work.ishann@gmail.com', role: 'tenant_owner' };
   }
-  if (process.env.NODE_ENV !== 'production' && token === 'spicyhub_admin_local_token') {
-    return { sub: 'superadmin', email: 'work.ishann@gmail.com', role: 'superadmin' };
-  }
-
   const parts = token.split('.');
   if (parts.length !== 2) return null;
 

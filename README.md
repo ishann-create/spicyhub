@@ -62,7 +62,9 @@ Designed specifically for floor staff, cashiers, and kitchen chefs of a client r
 
 ## Local preview and layout checks
 
-Use Node.js 24 and run `npm ci` followed by `npm start`. Visit `/os` or `/admin` and choose **Open demo** to explore the seeded workspace. Changes made in demo mode persist in the local SQLite database. Use a disposable database for test orders.
+Use Node.js 24 and run `npm ci` followed by `npm start`. Use **Dashboard** on the homepage to visit `/os` and choose **Open demo** to explore the seeded workspace. Changes made in demo mode persist in the local SQLite database. Use a disposable database for test orders.
+
+The admin panel has a separate sign-in at `/admin`. Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment. Admin sessions are scoped to the browser tab. Restaurant sign-in and demo mode do not grant admin access.
 
 With the development server on port 3000, install Python Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python tests/responsive.py` to check signup dialogs, workspace tabs and cart controls across six viewport sizes.
 

@@ -1,4 +1,5 @@
 """Run with Python Playwright against a local development server on port 3000."""
+import os
 from shutil import which
 
 from playwright.sync_api import sync_playwright
@@ -13,10 +14,19 @@ def check_layout(page):
 def check_workspace(page, path):
     page.goto("http://localhost:3000" + path, wait_until="domcontentloaded")
     check_layout(page)
-    page.locator("#openDemo").click()
-    page.locator(".demo-label").wait_for()
     if path == "/admin":
+        page.locator("#loginScreen").wait_for()
+        assert not page.locator("#adminDashboard").is_visible()
+        assert page.locator("#openDemo").count() == 0
+        if not os.getenv("ADMIN_PASSWORD"):
+            return
+        page.fill("#loginEmail", os.environ["ADMIN_EMAIL"])
+        page.fill("#loginPassword", os.environ["ADMIN_PASSWORD"])
+        page.click(".login-form button[type=submit]")
         page.locator(".saas-table tbody tr").first.wait_for()
+    else:
+        page.locator("#openDemo").click()
+        page.locator(".demo-label").wait_for()
 
     toggle = page.locator(".menu-toggle")
     tabs = page.locator("#workspace-nav button")
@@ -54,8 +64,19 @@ with sync_playwright() as pw:
         page.locator("#directSignupModal button").first.click()
         dock.first.click()
         page.locator("#root input:visible").first.wait_for()
-        for path in ["/admin", "/os"]:
-            check_workspace(page, path)
+        page.goto("http://localhost:3000/", wait_until="domcontentloaded")
+        page.locator('#root a[href="/os"]:visible').first.click()
+        page.wait_for_url("**/os")
+        page.locator('#ownerLoginScreen a[href="/#trial"]').click()
+        page.locator(".lead-modal").wait_for()
+        check_workspace(page, "/os")
+        if page.locator(".menu-toggle").is_visible():
+            page.click(".menu-toggle")
+        page.click('.side-footer a[href="/"]')
+        page.click('.homepage-access-bar a[href="/os"]')
+        page.locator(".demo-label").wait_for()
+        assert not page.locator('a[href="/admin"]').count()
+        check_workspace(page, "/admin")
         assert not errors, errors
         page.close()
         print(width, height, "passed", flush=True)
