@@ -69,3 +69,12 @@ The admin panel has a separate sign-in at `/admin`. Configure `ADMIN_EMAIL` and 
 With the development server on port 3000, install Python Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python tests/responsive.py` to check signup dialogs, workspace tabs and cart controls across six viewport sizes.
 
 Keep the demo private. Production mode disables the local demo tokens and requires an explicit `ADMIN_PASSWORD` for admin sign-in. Before public deployment, replace seeded credentials and enforce authenticated, tenant-scoped access on restaurant APIs including orders and inventory.
+
+## Google sign-in for restaurant owners
+
+1. Configure the Google Auth Platform consent screen and create a **Web application** client in [Google Cloud](https://console.cloud.google.com/auth/clients). When using testing mode, add the Google accounts that should be able to sign in.
+2. Add each exact **Authorized JavaScript origin** you use, including `http://localhost:3000` for development and the HTTPS origin for the website. Omit paths and trailing slashes. The popup uses a JavaScript callback and needs no redirect URI or client secret.
+3. Set `GOOGLE_CLIENT_ID` in the server environment or an untracked `.env` file. Run `npm ci` and restart with `npm start`. Open the website in its own browser tab to allow account selection.
+4. Choose **Continue with Google** on the homepage signup form or restaurant owner sign-in screen. New owners complete the restaurant details. Existing owners confirm their SpicyHub password once to link a matching verified email. Future sign-ins use the Google account's stable subject ID. Google-created accounts use Google for sign-in. Admin and staff authentication are separate.
+
+Without a client ID, the Google button stays hidden. Run `node --test tests/google.test.js` for verification checks. Use a registered origin and a test Google account for live testing.

@@ -162,6 +162,11 @@ export function initDB() {
   // Run migrations safely
   try { db.exec("ALTER TABLE orders ADD COLUMN customer_email TEXT DEFAULT '';"); } catch(e) {}
   try { db.exec("ALTER TABLE orders ADD COLUMN receipt_type TEXT DEFAULT 'hardcopy';"); } catch(e) {}
+  if (!db.prepare('PRAGMA table_info(tenants)').all().some(column => column.name === 'google_sub')) {
+    db.exec('ALTER TABLE tenants ADD COLUMN google_sub TEXT');
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS tenant_google_sub ON tenants(google_sub)');
+
   try { db.exec("ALTER TABLE tenants ADD COLUMN password TEXT DEFAULT 'spicyhub123';"); } catch(e) {}
   try { db.exec("ALTER TABLE tenants ADD COLUMN subscription_type TEXT DEFAULT 'trial';"); } catch(e) {}
   try { db.exec("ALTER TABLE tenants ADD COLUMN subscription_expires_at DATETIME;"); } catch(e) {}

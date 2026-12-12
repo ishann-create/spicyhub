@@ -1,0 +1,17 @@
+[data-google-owner]:not(:empty) { display: flex; justify-content: center; margin: 16px 0; }
+#google-owner {
+  margin: auto; padding: 24px; border-radius: 18px; border: none;
+  width: min(420px, 92vw); max-height: 90dvh; box-sizing: border-box;
+  color: #17211e; font: 15px/1.45 system-ui; background: white;
+}
+#google-owner::backdrop { background: rgb(15 36 29 / 65%); }
+#google-owner h2 { font-size: 21px; margin: 0; }
+#google-owner p { margin: 10px 0; overflow-wrap: anywhere; }
+#google-owner fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+#google-owner label { display: block; font-weight: 600; margin-top: 12px; }
+#google-owner :is(input, select, button) {
+  width: 100%; box-sizing: border-box; border: 1px solid #ccd6d2; border-radius: 9px;
+  background: white; color: inherit; font: 16px system-ui; padding: 10px; margin-top: 6px; min-height: 44px;
+}
+#google-owner button { cursor: pointer; }
+#google-owner button[type=submit] { background: #153e32; color: white; font-weight: bold; }

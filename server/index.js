@@ -1,3 +1,4 @@
+import { verifyGoogleOwner } from './google.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -36,6 +37,8 @@ initDB();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || '';
+const googleOrigins = googleClientId ? ['https://accounts.google.com'] : [];
 const chatPreview = !IS_PROD && process.env.CHATGPT_PREVIEW === '1';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'work.ishann@gmail.com').trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (IS_PROD ? null : 'ishan104');
@@ -75,18 +78,20 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://fonts.googleapis.com"],
+      scriptSrc: [...googleOrigins, "'self'", "'unsafe-inline'", "'unsafe-eval'", "https://fonts.googleapis.com"],
       // The HTML templates use inline event handlers, including dynamically rendered controls.
       scriptSrcAttr: ["'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      styleSrc: [...googleOrigins, "'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "data:", "https:"],
-      connectSrc: ["'self'", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+      connectSrc: [...googleOrigins, "'self'", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+      frameSrc: ["'self'", ...googleOrigins],
       frameAncestors: chatPreview ? ["'self'", 'https://chatgpt.com'] : ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"]
     }
   },
+  crossOriginOpenerPolicy: { policy: googleClientId ? 'same-origin-allow-popups' : 'same-origin' },
   crossOriginEmbedderPolicy: false,
   xContentTypeOptions: true,
   xFrameOptions: chatPreview ? false : { action: 'sameorigin' },
@@ -271,7 +276,42 @@ app.post('/api/admin/login', (req, res) => {
 // ==========================================
 // 4. RESTAURANT OWNER AUTH & TRIAL ACCESS (Area 1, 3, 4, 5, 10)
 // ==========================================
-app.post('/api/tenant/login', (req, res) => {
+app.get('/api/tenant/google/config', (req, res) => {
+  res.set('Cache-Control', 'no-store').json({ clientId: googleClientId });
+});
+
+app.post('/api/tenant/google', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!googleClientId) return res.status(503).json({ error: 'Google sign-in is not configured.' });
+  let google;
+  try {
+    google = await verifyGoogleOwner(req.body?.credential, googleClientId);
+  } catch {
+    return res.status(401).json({ error: 'Google verification failed. Please sign in again.' });
+  }
+
+  // A linked account is identified by its stable Google subject, even after an email change.
+  const linked = db.prepare('SELECT * FROM tenants WHERE google_sub = ?').get(google.sub);
+  if (linked) return ownerSession(res, linked);
+
+  const existing = db.prepare('SELECT google_sub FROM tenants WHERE LOWER(TRIM(owner_email)) = ?').get(google.email);
+  if (existing?.google_sub) return res.status(409).json({ error: 'Use the Google account already linked to this restaurant.' });
+  if (existing) {
+    if (!req.body.password) return res.json({ next: 'link', email: google.email });
+    req.body.email = google.email;
+    req.googleSubject = google.sub;
+    return loginOwner(req, res);
+  }
+
+  if (!req.body.restaurantName) return res.json({ next: 'signup', email: google.email, name: google.name });
+  req.googleSubject = google.sub;
+  req.body.email = google.email;
+  req.body.password = crypto.randomBytes(32).toString('hex');
+  return signupOwner(req, res);
+});
+
+app.post('/api/tenant/login', loginOwner);
+function loginOwner(req, res) {
   const ip = getClientIP(req);
   const { email, password } = req.body || {};
 
@@ -326,6 +366,14 @@ app.post('/api/tenant/login', (req, res) => {
   // Clear failed attempts counter
   recordSuccessfulLogin(rateLimitKey, req, `tenant_login:${cleanEmail}`);
 
+  if (req.googleSubject) {
+    db.prepare('UPDATE tenants SET google_sub = ? WHERE id = ? AND google_sub IS NULL')
+      .run(req.googleSubject, tenant.id);
+  }
+  return ownerSession(res, tenant);
+}
+
+function ownerSession(res, tenant) {
   // Check trial / subscription expiration
   let isExpired = false;
   let daysRemaining = 0;
@@ -374,10 +422,11 @@ app.post('/api/tenant/login', (req, res) => {
       days_remaining: Math.max(0, daysRemaining)
     }
   });
-});
+}
 
 // Direct Signup Endpoint (No trial - immediate account creation & access)
-app.post('/api/tenant/signup', (req, res) => {
+app.post('/api/tenant/signup', signupOwner);
+function signupOwner(req, res) {
   try {
     const ip = getClientIP(req);
     const { restaurantName, ownerName, email, password, city = 'Jaipur', phone = '', plan = 'Starter POS', outlets = 1 } = req.body || {};
@@ -409,8 +458,8 @@ app.post('/api/tenant/signup', (req, res) => {
 
     const insertResult = db.prepare(`
       INSERT INTO tenants (
-        name, owner_name, owner_email, owner_phone, city, outlets_count, plan, mrr_amount, status, subscription_type, password, subscription_expires_at, workspace_slug
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+30 days'), ?)
+        name, owner_name, owner_email, owner_phone, city, outlets_count, plan, mrr_amount, status, subscription_type, password, subscription_expires_at, workspace_slug, google_sub
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+30 days'), ?, ?)
     `).run(
       sanitizeText(restaurantName, 100),
       sanitizeText(ownerName, 100),
@@ -423,7 +472,8 @@ app.post('/api/tenant/signup', (req, res) => {
       'Active',
       'paid',
       hashedPassword,
-      slug
+      slug,
+      req.googleSubject || null
     );
 
     const tenantId = insertResult.lastInsertRowid;
@@ -477,7 +527,7 @@ app.post('/api/tenant/signup', (req, res) => {
     logSecurityEvent('TENANT_SIGNUP_ERROR', { error: err.message }, req);
     return res.status(500).json({ error: 'Failed to create account. Please try again.' });
   }
-});
+}
 
 // Restaurant Staff Login Endpoint (Receptionist, Cook/Chef, Waiter)
 app.post('/api/staff/login', (req, res) => {

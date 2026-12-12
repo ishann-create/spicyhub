@@ -1252,6 +1252,8 @@
   <link rel="stylesheet" href="/assets/responsive.css">
   <script defer src="/workspace-mode.js"></script>
   <script defer src="/assets/navigation.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/google-owner.css">
+  <script defer src="/assets/google-owner.js"></script>
 </head>
 <body>
 
@@ -1284,6 +1286,7 @@
           <h2 class="card-title">Restaurant Owner Sign In</h2>
           <p class="card-desc">Sign in once with your email & password to access and manage every section of your restaurant.</p>
 
+          <div data-google-owner></div>
           <form id="ownerLoginForm" onsubmit="handleOwnerAuthSubmit(event)">
             <div class="auth-field">
               <label>Owner Work Email</label>
@@ -1371,6 +1374,7 @@
           <h2 class="card-title">Direct Restaurant Registration</h2>
           <p class="card-desc">Don't want a free trial? Sign up directly and start running your restaurant operations immediately.</p>
 
+          <div data-google-owner></div>
           <form id="directSignupForm" onsubmit="handleDirectSignupSubmit(event)">
             <div class="auth-field">
               <label>Restaurant Brand Name</label>
