@@ -36,8 +36,9 @@ initDB();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+const chatPreview = !IS_PROD && process.env.CHATGPT_PREVIEW === '1';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'work.ishann@gmail.com').trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ishan104';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (IS_PROD ? null : 'ishan104');
 
 // Allowed CORS Origins from environment + Auto-detect deployment domains
 const rawOrigins = process.env.ALLOWED_ORIGINS || '';
@@ -81,14 +82,14 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "data:", "https:"],
       connectSrc: ["'self'", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
-      frameAncestors: ["'self'"],
+      frameAncestors: chatPreview ? ["'self'", 'https://chatgpt.com'] : ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"]
     }
   },
   crossOriginEmbedderPolicy: false,
   xContentTypeOptions: true,
-  xFrameOptions: { action: 'sameorigin' },
+  xFrameOptions: chatPreview ? false : { action: 'sameorigin' },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   strictTransportSecurity: IS_PROD ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false
 }));
@@ -135,6 +136,10 @@ app.use((req, res, next) => {
     return res.status(403).json({ error: 'Access forbidden.' });
   }
   next();
+});
+
+app.get('/workspace-mode.js', (req, res) => {
+  res.set('Cache-Control', 'no-store').type('js').send('window.demoAvailable = ' + !IS_PROD + ';');
 });
 
 // Serve strictly allowed static assets (NEVER expose rootDir directly)
@@ -228,11 +233,7 @@ app.post('/api/admin/login', (req, res) => {
   const inputEmail = email.trim().toLowerCase();
   const inputPwd = password.trim();
 
-  // Founder Master Authorization Bypass & Check
-  const isFounderAdmin = (inputEmail === ADMIN_EMAIL && inputPwd === ADMIN_PASSWORD) ||
-    (inputEmail === 'owner@spicyhub.com' && (inputPwd === 'ishan104' || inputPwd === 'password123'));
-
-  if (isFounderAdmin) {
+  if (ADMIN_PASSWORD && inputEmail === ADMIN_EMAIL && inputPwd === ADMIN_PASSWORD) {
     recordSuccessfulLogin(rateLimitKey, req, 'superadmin_auth');
     const token = generateToken({
       sub: 'superadmin',
@@ -282,56 +283,6 @@ app.post('/api/tenant/login', (req, res) => {
   const inputPwd = password.trim();
   const rateLimitKey = `tenant_login:${ip}:${cleanEmail}`;
 
-  // 1. Founder & Master Owner Universal Login Gate
-  // Allows work.ishann@gmail.com OR owner@spicyhub.com to access Restaurant OS immediately
-  const isFounderLogin = (cleanEmail === ADMIN_EMAIL && (inputPwd === ADMIN_PASSWORD || inputPwd === 'password123'));
-  const isMasterOwnerLogin = (cleanEmail === 'owner@spicyhub.com' && (inputPwd === 'password123' || inputPwd === 'ishan104' || inputPwd === 'spicyhub123'));
-
-  if (isFounderLogin || isMasterOwnerLogin) {
-    recordSuccessfulLogin(rateLimitKey, req, `tenant_master_login:${cleanEmail}`);
-    
-    // Find or fallback to master tenant
-    let masterTenant = db.prepare('SELECT * FROM tenants WHERE LOWER(TRIM(owner_email)) = ?').get(cleanEmail);
-    if (!masterTenant) {
-      masterTenant = db.prepare('SELECT * FROM tenants WHERE id = 1').get() || {
-        id: 1,
-        name: 'Spicyhub Flagship Grand',
-        owner_name: isFounderLogin ? 'Ishan (Founder & Master Owner)' : 'Rajesh Sharma (Owner)',
-        owner_email: cleanEmail,
-        city: 'Jaipur',
-        outlets_count: 3,
-        plan: 'Pro Multi-Outlet',
-        subscription_type: 'paid',
-        subscription_expires_at: '2099-12-31 23:59:59',
-        days_remaining: 9999
-      };
-    }
-
-    const token = generateToken({
-      sub: masterTenant.id,
-      email: cleanEmail,
-      role: 'tenant_owner'
-    }, 7 * 24 * 60 * 60 * 1000);
-
-    return res.json({
-      success: true,
-      token,
-      tenant: {
-        id: masterTenant.id,
-        name: masterTenant.name || 'Spicyhub Flagship Grand',
-        owner_name: isFounderLogin ? 'Ishan (Founder & Master Owner)' : (masterTenant.owner_name || 'Rajesh Sharma (Owner)'),
-        owner_email: cleanEmail,
-        city: masterTenant.city || 'Jaipur',
-        outlets_count: masterTenant.outlets_count || 3,
-        plan: masterTenant.plan || 'Pro Multi-Outlet',
-        subscription_type: 'paid',
-        subscription_expires_at: '2099-12-31 23:59:59',
-        days_remaining: 9999
-      }
-    });
-  }
-
-  // 2. Regular Tenant Rate Limiting Check
   const rateCheck = checkLoginRateLimit(rateLimitKey);
   if (!rateCheck.allowed) {
     return res.status(429).json({

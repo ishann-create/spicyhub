@@ -1,0 +1,103 @@
+.menu-toggle, .ticket-links { display: none; }
+@media screen {
+  main.main-content, main.saas-main, .dashboard-split > *, .pos-layout > *,
+  .tab-pane, .saas-card, .cart-meta select { min-width: 0; }
+  main.main-content, main.saas-main { overflow: visible; }
+  .sidebar, .saas-sidebar { max-height: 100dvh; }
+  .table-responsive { overflow-x: auto; }
+  .panel-header, .panel-header > div, .saas-card-header > div,
+  .saas-top-bar, .modal-footer { flex-wrap: wrap; gap: 10px; }
+  .pos-layout { min-height: 580px; }
+  .modal-card, .saas-modal-card, #directSignupModal > div {
+    max-height: calc(100dvh - 40px); overflow-y: auto;
+  }
+  #toast, #saasToast { max-width: calc(100% - 48px); pointer-events: none; }
+  .demo-label { color: #ffd19d; font: 700 12px/1.5 system-ui; padding: 6px 20px; }
+  .homepage-access-bar { bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+  body:has(.homepage-access-bar) { padding-bottom: 82px; }
+  body:has([role="dialog"], #directSignupModal[style*="display: flex"]) .homepage-access-bar { display: none !important; }
+}
+@media screen and (max-width: 1400px) {
+  .top-bar .live-clock { display: none; }
+  .view-container, .saas-content { padding: 20px; }
+  header.top-bar { padding: 0 20px; gap: 12px; }
+  .top-bar .status-pill { display: none; }
+}
+@media screen and (max-width: 1160px) {
+  .dashboard-split { grid-template-columns: 1fr; }
+  .pos-layout { grid-template-columns: 1fr 340px; gap: 14px; }
+  #topSubscriptionPill { display: none !important; }
+}
+@media screen and (max-width: 1000px) {
+  body:has(aside.sidebar), #adminDashboard { flex-direction: column; }
+  aside.sidebar, aside.saas-sidebar {
+    width: 100%; height: auto; position: sticky; top: 0; z-index: 35;
+    overflow-y: auto; flex: none;
+  }
+  .side-brand, .saas-brand { padding: 9px 16px; min-height: 64px; }
+  .menu-toggle {
+    display: block; position: absolute; top: 10px; right: 14px;
+    background: transparent; color: white; border: 1px solid #ffffff60;
+    border-radius: 10px; font: 600 14px system-ui; min-height: 44px; padding: 0 14px;
+  }
+  .menu-toggle[aria-expanded="false"] ~ :is(ul, .side-footer, .saas-footer) { display: none; }
+  .side-menu, .saas-menu { flex: none; padding: 10px; }
+  header.top-bar, .saas-top-bar { position: static; height: auto; padding: 14px; }
+  main.main-content, main.saas-main { width: 100%; }
+  .demo-label { padding: 0 16px 6px; }
+  .pos-layout { height: auto; min-height: 0; }
+  .pos-cart { position: sticky; top: 98px; align-self: start; max-height: calc(100dvh - 110px); overflow: auto; }
+  .pos-cart > * { flex: none; }
+  .pos-catalog { padding: 0; overflow: visible; }
+}
+@media screen and (max-width: 740px) {
+  .homepage-access-bar {
+    left: 8px; right: 8px !important; margin: auto; max-width: 420px;
+    border-radius: 16px !important; gap: 6px !important; padding: 6px !important;
+  }
+  .homepage-access-bar > :is(a, button) {
+    flex: 1; justify-content: center; min-height: 44px; border-radius: 11px !important;
+    padding: 6px !important; font-size: 13px !important;
+  }
+  #directSignupModal > div { padding: 20px !important; }
+  .page-title { font-size: 17px; line-height: 1.2; }
+  .btn-pos-order { padding: 8px 12px; font-size: 13px; }
+  .view-container, .saas-content, .saas-card, .card-panel { padding: 12px; }
+  .kpi-grid, .saas-kpi-grid, .dish-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .kpi-card, .saas-kpi-card, .dish-card { padding: 12px; overflow-wrap: anywhere; }
+  .kpi-value, .saas-kpi-val { font-size: 21px; }
+  .dish-top, .dish-bottom, .dish-tools, .saas-card [style*="display:flex"] { flex-wrap: wrap; }
+  .dish-name { font-size: 14px; }
+  .floor-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pos-layout, .kds-grid, .dossier-grid { grid-template-columns: minmax(0,1fr); }
+  .pos-cart { position: static; max-height: none; }
+  .ticket-links {
+    display: flex; position: sticky; top: 90px; z-index: 12; background: var(--green);
+    border-radius: 12px; justify-content: space-between; padding: 4px; margin-bottom: 12px;
+  }
+  .ticket-links button { color: white; background: transparent; border: 0; padding: 0 12px; font-weight: 700; }
+  .pos-cart, .pos-catalog { scroll-margin-top: 156px; }
+  .saas-card *, .panel-header *, .modal-card *, .saas-modal-card * { max-width: 100%; }
+  #leadSearchInput { min-width: 0 !important; flex-basis: 100% !important; }
+  .saas-card, .panel-header, .saas-modal-card { overflow-wrap: anywhere; }
+  .saas-table, .data-table { min-width: max-content; overflow-wrap: normal; }
+  body :is(input, select, textarea) { font-size: 16px !important; }
+  :is(.sidebar,.saas-sidebar,main,.modal-card,.saas-modal-card) button { min-height: 44px; }
+}
+@media screen and (max-width: 380px) {
+  .dish-grid, .cart-meta, #directSignupFormHome > [style*="grid"] { grid-template-columns: 1fr !important; }
+}
+@media screen {
+  #openDemo[hidden] { display: none; }
+  #ownerLoginScreen { justify-content: safe center; }
+  #loginScreen { overflow-y: auto; align-items: safe center; }
+  .cart-item-info { min-width: 0; overflow-wrap: anywhere; }
+  .cart-row { flex-wrap: wrap; }
+  .cart-row .btn-qty { width: 36px; min-height: 36px; }
+}
+@media screen and (max-width: 540px) {
+  #ownerLoginScreen, #loginScreen { padding: 12px; }
+  .login-box, .auth-card { padding: 18px; min-width: 0; }
+  .auth-tab-nav { flex-wrap: wrap; }
+  .auth-tab-nav button { min-height: 44px; }
+}

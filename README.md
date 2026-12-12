@@ -59,3 +59,11 @@ Designed specifically for floor staff, cashiers, and kitchen chefs of a client r
 - **Floor & Tables**: Add/remove dining stations (T01–T11+) and adjust seating capacity.
 - **Kitchen Display System (KDS)**: Step-by-step cooking workflow.
 - **Real-Time Chef Audits**: Kitchen staff can edit current stock levels in real time to alert owners when reorders are necessary.
+
+## Local preview and layout checks
+
+Use Node.js 24 and run `npm ci` followed by `npm start`. Visit `/os` or `/admin` and choose **Open demo** to explore the seeded workspace. Changes made in demo mode persist in the local SQLite database. Use a disposable database for test orders.
+
+With the development server on port 3000, install Python Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python tests/responsive.py` to check signup dialogs, workspace tabs and cart controls across six viewport sizes.
+
+Keep the demo private. Production mode disables the local demo tokens and requires an explicit `ADMIN_PASSWORD` for admin sign-in. Before public deployment, replace seeded credentials and enforce authenticated, tenant-scoped access on restaurant APIs including orders and inventory.

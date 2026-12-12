@@ -1178,38 +1178,6 @@
       margin-bottom: 3px;
       color: #b45309;
     }
-    .auth-demo-chips {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px dashed var(--line);
-    }
-    .auth-demo-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .auth-chip {
-      background: var(--cream);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      margin-bottom: 6px;
-      transition: all 0.15s ease;
-    }
-    .auth-chip:hover {
-      border-color: var(--orange);
-      background: #fff;
-    }
     .auth-tab-nav {
       display: flex;
       background: #eef2ed;
@@ -1281,14 +1249,14 @@
       padding: 30px;
     }
   </style>
+  <link rel="stylesheet" href="/assets/responsive.css">
+  <script defer src="/workspace-mode.js"></script>
+  <script defer src="/assets/navigation.js"></script>
 </head>
 <body>
 
   <!-- UNIFIED RESTAURANT OS SIGN-IN GATEWAY -->
   <div id="ownerLoginScreen" style="display:none;">
-    <button type="button" onclick="bypassDirectToOS()" style="position:fixed; top:20px; right:24px; z-index:100000; background:rgba(23,33,30,0.85); color:#fff; border:1px solid rgba(255,255,255,0.2); padding:10px 18px; border-radius:30px; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 15px rgba(0,0,0,0.2); backdrop-filter:blur(6px);">
-      <span>✕ Close & Open Restaurant OS</span> <span>→</span>
-    </button>
     <div class="auth-container">
       <div class="auth-header">
         <a href="/" class="auth-logo-badge">
@@ -1314,67 +1282,33 @@
         <!-- PANEL 1: RESTAURANT OWNER SIGN-IN -->
         <div id="authPanelOwner">
           <h2 class="card-title">Restaurant Owner Sign In</h2>
-          <p class="card-desc">Master owner login. Sign in once with your email & password to access and manage every section of your restaurant.</p>
+          <p class="card-desc">Sign in once with your email & password to access and manage every section of your restaurant.</p>
 
           <form id="ownerLoginForm" onsubmit="handleOwnerAuthSubmit(event)">
             <div class="auth-field">
               <label>Owner Work Email</label>
               <div class="auth-input-wrap">
-                <input type="email" id="authEmailInput" class="auth-input" placeholder="e.g. owner@spicyhub.com" required autocomplete="email" value="work.ishann@gmail.com">
+                <input type="email" id="authEmailInput" class="auth-input" placeholder="e.g. owner@spicyhub.com" required autocomplete="email">
               </div>
             </div>
 
             <div class="auth-field">
               <label>Password</label>
               <div class="auth-input-wrap">
-                <input type="password" id="authPasswordInput" class="auth-input" placeholder="••••••••" required autocomplete="current-password" value="ishan104">
+                <input type="password" id="authPasswordInput" class="auth-input" placeholder="••••••••" required autocomplete="current-password">
                 <button type="button" class="auth-pwd-toggle" onclick="toggleAuthPasswordVisibility()" title="Show/Hide">👁️</button>
               </div>
             </div>
 
             <button type="submit" id="authSubmitBtn" class="btn-auth-submit">
-              <span>Enter Restaurant OS (Master Access)</span>
+              <span>Sign in</span>
               <span>→</span>
             </button>
 
-            <button type="button" onclick="quickOwnerLogin('work.ishann@gmail.com', 'ishan104')" class="btn-auth-submit" style="background:#16a34a; margin-top:8px;">
-              <span>👑 1-Click Founder Master Login (Ishan)</span>
-              <span>→</span>
-            </button>
 
-            <button type="button" onclick="bypassDirectToOS()" class="btn-auth-submit" style="background:#374151; margin-top:8px;">
-              <span>⚡ Direct Instant Unlock (No Login Required)</span>
-              <span>→</span>
-            </button>
+            <button type="button" hidden id="openDemo" class="btn-auth-submit" style="margin-top:12px; background:#374151">Open demo · Changes are saved</button>
           </form>
 
-          <div class="auth-demo-chips">
-            <div class="auth-demo-label">
-              <span>Quick 1-Click Demo Logins</span>
-              <span>Click to Enter OS Instantly</span>
-            </div>
-            <div class="auth-chip" onclick="quickOwnerLogin('work.ishann@gmail.com', 'ishan104')">
-              <div>
-                <strong>👑 Ishan (Founder & Master Owner)</strong> (Full Cloud Access)
-                <div style="color:var(--muted); font-size:11px;">work.ishann@gmail.com · ishan104</div>
-              </div>
-              <span style="color:#16a34a; font-weight:800; font-size:11px;">1-Click Login ⚡</span>
-            </div>
-            <div class="auth-chip" onclick="quickOwnerLogin('owner@spicyhub.com', 'password123')">
-              <div>
-                <strong>👑 Spicyhub Flagship Owner</strong> (Rajesh Sharma)
-                <div style="color:var(--muted); font-size:11px;">owner@spicyhub.com · password123</div>
-              </div>
-              <span style="color:var(--orange); font-weight:800; font-size:11px;">1-Click Login ⚡</span>
-            </div>
-            <div class="auth-chip" onclick="quickOwnerLogin('aanya@tandoorhouse.in', 'spicyhub123')">
-              <div>
-                <strong>The Tandoor House</strong> (Jaipur Outlet)
-                <div style="color:var(--muted); font-size:11px;">aanya@tandoorhouse.in · spicyhub123</div>
-              </div>
-              <span style="color:var(--orange); font-weight:800; font-size:11px;">1-Click Login ⚡</span>
-            </div>
-          </div>
         </div>
 
         <!-- PANEL 2: RESTAURANT STAFF ROLE LOGINS -->
@@ -1501,6 +1435,7 @@
 
   <!-- Sidebar Navigation -->
   <aside class="sidebar">
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="workspace-nav">☰ Menu</button>
     <a href="/" class="side-brand">
       <div class="side-mark">S</div>
       <div class="side-title">
@@ -1509,7 +1444,8 @@
       </div>
     </a>
 
-    <ul class="side-menu">
+    <div class="demo-label" hidden>Demo account · Changes are saved</div>
+      <ul id="workspace-nav" class="side-menu">
       <li class="side-item">
         <button class="active" onclick="switchTab('overview')">
           <span>📊</span> Overview & Live Stats
@@ -1605,7 +1541,7 @@
           <div class="kpi-card accent-orange">
             <div class="kpi-label">Today's Net Sales</div>
             <div class="kpi-value" id="kpiNetSales">₹0</div>
-            <div class="kpi-sub"><span class="kpi-trend-up">↗ 14.8%</span> vs yesterday</div>
+            <div class="kpi-sub">Sales recorded today</div>
           </div>
           <div class="kpi-card accent-green">
             <div class="kpi-label">Total Orders Today</div>
@@ -1620,7 +1556,7 @@
           <div class="kpi-card accent-mint">
             <div class="kpi-label">Average Ticket Size</div>
             <div class="kpi-value" id="kpiAvgTicket">₹0</div>
-            <div class="kpi-sub"><span class="kpi-trend-up">↗ 4.2%</span> healthy margin</div>
+            <div class="kpi-sub">Average per order</div>
           </div>
         </div>
 
@@ -1666,6 +1602,10 @@
 
       <!-- TAB 2: POS BILLING & NEW ORDER CHECKOUT -->
       <section id="tab-pos" class="tab-content">
+        <div class="ticket-links">
+          <button onclick="document.querySelector('.pos-catalog').scrollIntoView()">Menu items</button>
+          <button onclick="document.querySelector('.pos-cart').scrollIntoView()">Ticket · <span id="ticketAmount"></span> ↓</button>
+        </div>
         <div class="pos-layout">
           <!-- Catalog -->
           <div class="pos-catalog">
@@ -1699,9 +1639,9 @@
               
               <div class="cart-customer-box">
                 <input type="text" id="posCustomerName" placeholder="Customer Name (e.g. Rahul Sharma)">
-                <input type="email" id="posCustomerEmail" placeholder="Customer Email (Optional for Auto E-Bill)">
+                <input type="email" id="posCustomerEmail" placeholder="Customer email (optional)">
                 <div class="cart-email-note">
-                  ✉️ <em>If email is provided, the bill is automatically emailed. Otherwise, a physical hardcopy receipt is generated.</em>
+                  ✉️ <em>Email is saved with the order. You can print the receipt after checkout.</em>
                 </div>
               </div>
             </div>
@@ -2068,6 +2008,7 @@
         }
 
         localStorage.setItem('spicyhub_tenant_token', data.token);
+        updateDemoLabel();
         localStorage.setItem('spicyhub_staff_session', JSON.stringify(data.staff));
         window.currentStaff = data.staff;
         window.currentRole = data.staff.role;
@@ -2119,6 +2060,7 @@
         }
 
         localStorage.setItem('spicyhub_tenant_token', data.token);
+        updateDemoLabel();
         localStorage.setItem('spicyhub_tenant', JSON.stringify(data.tenant));
         localStorage.removeItem('spicyhub_staff_session');
         window.currentTenant = data.tenant;
@@ -2233,47 +2175,6 @@
       clearAuthAlert();
     }
 
-    function bypassDirectToOS() {
-      const dummyTenant = {
-        id: 1,
-        name: 'Spicyhub Flagship Grand',
-        owner_name: 'Ishan (Founder & Master Owner)',
-        owner_email: 'work.ishann@gmail.com',
-        city: 'Jaipur',
-        outlets_count: 3,
-        plan: 'Enterprise Cloud',
-        subscription_type: 'paid',
-        subscription_expires_at: '2099-12-31 23:59:59',
-        days_remaining: 9999
-      };
-      localStorage.setItem('spicyhub_tenant', JSON.stringify(dummyTenant));
-      localStorage.setItem('spicyhub_tenant_token', 'spicyhub_master_local_token');
-      localStorage.removeItem('spicyhub_staff_session');
-      window.currentTenant = dummyTenant;
-      window.currentStaff = null;
-      window.currentRole = 'owner';
-      window.roleAllowedTabs = ['overview', 'pos', 'kds', 'floor', 'inventory'];
-      window.currentRoleTitle = 'Restaurant Owner (Full Access)';
-      hideLoginScreen();
-      const btn = document.getElementById('authSubmitBtn');
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Enter Restaurant OS (Master Access)</span> <span>→</span>';
-      }
-      try { renderTenantInfo(dummyTenant); } catch (e) { console.warn(e); }
-      try { applyRoleRestrictions({ role: 'owner', name: dummyTenant.owner_name, title: 'Restaurant Owner' }); } catch (e) { console.warn(e); }
-      try { loadDashboard(); } catch (e) { console.warn(e); }
-      showToast('👑 Master Access Unlocked!');
-    }
-
-    async function quickOwnerLogin(email, pwd) {
-      document.getElementById('authEmailInput').value = email;
-      document.getElementById('authPasswordInput').value = pwd;
-      clearAuthAlert();
-      const fakeEvent = { preventDefault: () => {} };
-      await handleOwnerAuthSubmit(fakeEvent);
-    }
-
     async function handleOwnerAuthSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
       clearAuthAlert();
@@ -2281,27 +2182,24 @@
       const email = document.getElementById('authEmailInput').value.trim();
       const password = document.getElementById('authPasswordInput').value.trim();
 
-      // Instantly unlock Restaurant OS with zero delay so the user is never stuck
-      bypassDirectToOS();
-
       try {
         const res = await fetch('/api/tenant/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email || 'work.ishann@gmail.com', password: password || 'ishan104' })
+          body: JSON.stringify({ email, password })
         });
 
         const data = await res.json();
         if (data && data.success && data.token) {
+          localStorage.removeItem('spicyhub_staff_session');
           localStorage.setItem('spicyhub_tenant_token', data.token);
-          if (data.tenant) {
-            localStorage.setItem('spicyhub_tenant', JSON.stringify(data.tenant));
-            window.currentTenant = data.tenant;
-            try { renderTenantInfo(data.tenant); } catch (e) {}
-          }
+          localStorage.setItem('spicyhub_tenant', JSON.stringify(data.tenant));
+          location.reload();
+          return;
         }
-      } catch (err) {
-        console.warn('Background sync note:', err);
+        showAuthAlert('Sign-in failed. Check your credentials and try again.');
+      } catch {
+        showAuthAlert('Could not reach the server. Please try again.');
       }
     }
 
@@ -2324,9 +2222,8 @@
       // 2. Check tenant owner token
       const token = localStorage.getItem('spicyhub_tenant_token');
       if (!token) {
-        // Auto-provision master founder session so dashboard works instantly
-        bypassDirectToOS();
-        return true;
+        showLoginScreen();
+        return false;
       }
 
       try {
@@ -2335,8 +2232,8 @@
         });
 
         if (res.status === 401 || res.status === 404) {
-          bypassDirectToOS();
-          return true;
+          logoutTenant();
+          return false;
         }
 
         const data = await res.json();
@@ -2353,8 +2250,8 @@
       } catch (e) {
         console.warn('Network warning checking tenant session:', e);
       }
-      bypassDirectToOS();
-      return true;
+      showLoginScreen('Unable to verify your session. Please sign in again.');
+      return false;
     }
 
     function renderTenantInfo(t) {
@@ -2392,6 +2289,8 @@
       window.currentTenant = null;
       window.currentStaff = null;
       window.currentRole = 'owner';
+      document.getElementById('ownerLoginForm').reset();
+      updateDemoLabel();
       showLoginScreen();
     }
 
@@ -2866,7 +2765,7 @@
       if (hasEmail) {
         badgeContainer.innerHTML = `
           <div class="receipt-badge-delivery delivery-email">
-            📧 Automatic E-Bill Dispatched to: <strong>${ord.customer_email}</strong>
+            Customer email: <strong>${ord.customer_email}</strong>
           </div>
         `;
       } else {
@@ -3201,12 +3100,17 @@
     // Initial Load with Authentication Guard
     (async function init() {
       try {
-        await checkTenantAuth();
-      } catch (e) {}
+        if (!await checkTenantAuth()) return;
+      } catch (e) { showLoginScreen(); return; }
       try {
         loadDashboard();
       } catch (e) {}
     })();
+
+    function updateDemoLabel() {
+      document.querySelector('.demo-label').hidden = !localStorage.getItem('spicyhub_tenant_token')?.endsWith('_local_token');
+    }
+    updateDemoLabel();
   </script>
 </body>
 </html>

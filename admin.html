@@ -138,16 +138,6 @@
       transition: background 0.2s ease;
     }
     .btn-login:hover { background: var(--orange-dark); }
-    .login-cred-hint {
-      margin-top: 20px;
-      font-size: 11px;
-      color: var(--saas-muted);
-      background: rgba(255,255,255,0.02);
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px dashed var(--saas-border);
-      line-height: 1.5;
-    }
 
     /* 2. SUPERADMIN DASHBOARD */
     #adminDashboard {
@@ -592,14 +582,14 @@
       z-index: 2000;
     }
   </style>
+  <link rel="stylesheet" href="/assets/responsive.css">
+  <script defer src="/workspace-mode.js"></script>
+  <script defer src="/assets/navigation.js"></script>
 </head>
 <body>
 
   <!-- 1. LOGIN SCREEN -->
   <div id="loginScreen" style="display:none;">
-    <button type="button" onclick="bypassDirectToAdmin()" style="position:fixed; top:20px; right:24px; z-index:100000; background:rgba(23,33,30,0.85); color:#fff; border:1px solid rgba(255,255,255,0.2); padding:10px 18px; border-radius:30px; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 15px rgba(0,0,0,0.2); backdrop-filter:blur(6px);">
-      <span>✕ Close & Open SaaS Admin</span> <span>→</span>
-    </button>
     <div class="login-box">
       <div class="login-brand">
         <div class="saas-logo-mark">S</div>
@@ -615,23 +605,17 @@
       <form class="login-form" onsubmit="handleAdminLogin(event)">
         <div class="saas-field">
           <label>Platform Superadmin Email</label>
-          <input type="email" id="loginEmail" required placeholder="work.ishann@gmail.com" value="work.ishann@gmail.com">
+          <input type="email" id="loginEmail" required placeholder="work.ishann@gmail.com">
         </div>
         <div class="saas-field">
           <label>Access Password</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" value="ishan104">
+          <input type="password" id="loginPassword" required placeholder="••••••••">
         </div>
         <div id="adminLoginAlert" style="display:none; padding:10px 14px; border-radius:8px; background:#450a0a; color:#fca5a5; font-size:13px; font-weight:700; margin-bottom:12px; border:1px solid #7f1d1d;"></div>
         <button type="submit" class="btn-login">Unlock SaaS Admin Console ↗</button>
-        <button type="button" onclick="quickAdminLogin('work.ishann@gmail.com', 'ishan104')" class="btn-login" style="background:#16a34a; margin-top:8px;">⚡ 1-Click Instant Superadmin Login ↗</button>
-        <button type="button" onclick="bypassDirectToAdmin()" class="btn-login" style="background:#374151; margin-top:8px;">⚡ Instant Direct Unlock (Bypass Login) ↗</button>
+        <button type="button" hidden id="openDemo" class="btn-login" style="margin-top:12px; background:#374151">Open demo · Changes are saved</button>
       </form>
 
-      <div class="login-cred-hint" style="cursor:pointer;" onclick="quickAdminLogin('work.ishann@gmail.com', 'ishan104')">
-        🔐 <strong>Authorized Master Credentials (Click to 1-Click Sign In):</strong><br>
-        Email: <code>work.ishann@gmail.com</code><br>
-        Password: <code>ishan104</code>
-      </div>
     </div>
   </div>
 
@@ -640,6 +624,7 @@
 
     <!-- Sidebar -->
     <aside class="saas-sidebar">
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="workspace-nav">☰ Menu</button>
       <div class="saas-brand">
         <div class="saas-logo-mark" style="width:36px; height:36px; font-size:18px;">S</div>
         <div>
@@ -650,7 +635,8 @@
         </div>
       </div>
 
-      <ul class="saas-menu">
+      <div class="demo-label" hidden>Demo account · Changes are saved</div>
+      <ul id="workspace-nav" class="saas-menu">
         <li class="saas-item">
           <button class="active" onclick="switchSaaSTab('leads')">
             <span>📋</span> Inbound 7-Day Trials
@@ -701,7 +687,7 @@
         <div class="saas-status-wrap">
           <div class="status-pulse-dot"></div>
           <div class="saas-top-text" id="saasPublishText">
-            <strong>All tenant clusters synced</strong> · Cloud cluster: AP-South-1 (Mumbai) · 99.99% Uptime
+            Checking publication status…
           </div>
         </div>
         <button class="btn-publish-all" onclick="publishSaaSUpdates()">
@@ -716,7 +702,7 @@
           <div class="saas-kpi-card">
             <div class="saas-kpi-label">SaaS MRR (Monthly Recurring)</div>
             <div class="saas-kpi-val" id="kpiMRR">₹0</div>
-            <div class="saas-kpi-sub"><span class="trend-up">↗ +18.4%</span> MoM growth</div>
+            <div class="saas-kpi-sub">Monthly recurring revenue</div>
           </div>
           <div class="saas-kpi-card green">
             <div class="saas-kpi-label">Active B2B Tenants</div>
@@ -1237,16 +1223,14 @@
         document.getElementById('adminDashboard').style.display = 'flex';
         initSaaSData();
       } else {
-        // Automatically activate direct access so superadmin is instantly ready
-        bypassDirectToAdmin();
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'grid';
       }
     }
 
     async function handleAdminLogin(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      // Instantly open dashboard with zero delay
-      bypassDirectToAdmin();
-
+      e.preventDefault();
+      const alertBox = document.getElementById('adminLoginAlert');
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
 
@@ -1254,35 +1238,24 @@
         const res = await fetch('/api/admin/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email || 'work.ishann@gmail.com', password: password || 'ishan104' })
+          body: JSON.stringify({ email, password })
         });
         const data = await res.json();
         if (data && data.success && data.token) {
           localStorage.setItem('spicyhub_saas_token', data.token);
+          location.reload();
+          return;
         }
-      } catch (err) {
-        console.warn('Background sync note:', err);
+        alertBox.textContent = data.error || 'Sign-in failed.';
+      } catch {
+        alertBox.textContent = 'Could not reach the server. Please try again.';
       }
-    }
-
-    function bypassDirectToAdmin() {
-      localStorage.setItem('spicyhub_saas_token', 'spicyhub_admin_local_token');
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('adminDashboard').style.display = 'flex';
-      try { initSaaSData(); } catch (e) {}
-      showToast('⚡ Direct Superadmin Access Activated');
-    }
-
-    async function quickAdminLogin(email, pwd) {
-      document.getElementById('loginEmail').value = email;
-      document.getElementById('loginPassword').value = pwd;
-      const fakeEvent = { preventDefault: () => {} };
-      await handleAdminLogin(fakeEvent);
+      alertBox.style.display = 'block';
     }
 
     function adminLogout() {
       localStorage.removeItem('spicyhub_saas_token');
-      checkAuth();
+      location.reload();
     }
 
     // 2. TAB SWITCHING
@@ -1333,8 +1306,8 @@
         text.innerHTML = `<strong>🟡 Staged Platform Updates Pending:</strong> Click "Publish Platform Update" to broadcast changes to all tenant clusters`;
       } else {
         bar.classList.remove('has-pending');
-        const lastTime = settings && settings.last_published_at ? new Date(settings.last_published_at).toLocaleTimeString('en-IN') : 'Just now';
-        text.innerHTML = `<strong>🟢 All tenant clusters synced</strong> · Cloud cluster: AP-South-1 (Mumbai) · Last deployment: ${lastTime}`;
+        const lastTime = settings?.last_published_at ? new Date(settings.last_published_at).toLocaleString('en-IN') : null;
+        text.textContent = lastTime ? 'Last published ' + lastTime : 'No pending updates';
       }
     }
 
@@ -1839,6 +1812,11 @@
     }
 
     checkAuth();
+
+    function updateDemoLabel() {
+      document.querySelector('.demo-label').hidden = !localStorage.getItem('spicyhub_saas_token')?.endsWith('_local_token');
+    }
+    updateDemoLabel();
   </script>
 </body>
 </html>
