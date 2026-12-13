@@ -1,4 +1,14 @@
-# 🔥 Spicyhub — B2B SaaS Restaurant OS Platform
+<div align="center">
+
+<img src="docs/banner.svg" alt="Spicyhub: Billing, kitchen and floor in one restaurant OS" width="100%">
+
+<img src="https://img.shields.io/badge/JavaScript-14100e?style=for-the-badge&labelColor=14100e&color=f87171" alt="JavaScript"> <img src="https://img.shields.io/badge/Node.js-14100e?style=for-the-badge&labelColor=14100e&color=f87171" alt="Node.js"> <img src="https://img.shields.io/badge/Express-14100e?style=for-the-badge&labelColor=14100e&color=f87171" alt="Express"> <img src="https://img.shields.io/badge/SQLite-14100e?style=for-the-badge&labelColor=14100e&color=f87171" alt="SQLite">
+
+</div>
+
+![Spicyhub screenshot](docs/screenshot.png)
+
+---
 
 A fullstack **B2B SaaS Restaurant Platform** cloned from [eatburst.com](https://eatburst.com/) with complete **Spicyhub** branding, built with an Express.js backend, an embedded **SQLite database**, a live operational **Restaurant OS Workspace** (for restaurant tenants), and a dedicated, unlinked **B2B SaaS Superadmin Console** (for the Spicyhub platform founder).
 
